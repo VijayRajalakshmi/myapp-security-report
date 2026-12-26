@@ -12,6 +12,7 @@ import { consume, type RateLimits } from './rate-limits.ts'
 import { apkRoutes } from './routes/apks.ts'
 import { auditLogRoutes } from './routes/audit-logs.ts'
 import { authRoutes } from './routes/auth.ts'
+import { connectPage } from './routes/connect-page.ts'
 import { scanRoutes } from './routes/scans.ts'
 import { userRoutes } from './routes/users.ts'
 import type { Storage } from './storage/files.ts'
@@ -80,6 +81,8 @@ export function createApp(deps: AppDeps): Express {
       .status(ready ? 200 : 503)
       .json({ status: ready ? 'ok' : 'unavailable', dependencies: Object.fromEntries(entries) })
   })
+
+  app.get('/connect', connectPage)
 
   app.get('/v1/meta', (_req, res) => {
     res.json({ version: '0.1.0', features: [...FEATURES] } satisfies Meta)

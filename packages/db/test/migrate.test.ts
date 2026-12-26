@@ -14,7 +14,7 @@ beforeAll(async () => {
   database = await startTestDatabase({ migrated: false })
   client = new Client(database.connection)
   await client.connect()
-  expect(await migrate(client)).toEqual(['0001_initial.sql', '0002_accounts.sql'])
+  expect(await migrate(client)).toEqual(['0001_initial.sql', '0002_accounts.sql', '0003_connect_codes.sql'])
 }, 60_000)
 
 afterAll(async () => {

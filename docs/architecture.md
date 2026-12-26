@@ -61,7 +61,7 @@ answer and shows an error rather than data it does not understand. Routes:
 
 | Route | Purpose |
 |---|---|
-| `POST /v1/auth/login`, `/refresh`, `/logout`, `/change-password` | Session |
+| `POST /v1/auth/login`, `/connect`, `/refresh`, `/logout`, `/change-password` | Session |
 | `GET /v1/users/me` | Profile |
 | `GET`, `POST /v1/users`, `PATCH /v1/users/:id`, `POST /v1/users/:id/reset-password` | Accounts (admin) |
 | `GET /v1/audit-logs?cursor=` | Audit log (admin) |
@@ -79,6 +79,9 @@ answer and shows an error rather than data it does not understand. Routes:
 | `viewer` | Read all scans; cannot upload |
 
 - Accounts are created by an administrator with a temporary password, which must be replaced before anything else works.
+- A phone can also sign in with a QR code from `npm run connect` on the server. It holds a random one-time code, valid
+  for 10 minutes and stored only as a hash. The app shows the server's address and asks before connecting, because any
+  website can open the same link.
 - Access tokens last 15 minutes, but every request also checks the database, so signing out, disabling an account or
   changing a role applies immediately.
 - Refresh tokens last 30 days, change on each use and are stored only as hashes. Using an old one again ends that

@@ -19,6 +19,8 @@ export const MIN_PASSWORD_LENGTH = 12
 const NewPassword = z.string().min(MIN_PASSWORD_LENGTH).max(128)
 
 export const LoginSchema = z.strictObject({ email: Email, password: z.string().min(1).max(128) })
+/** The one-time code inside the QR code from `npm run connect`. */
+export const ConnectSchema = z.strictObject({ code: z.string().min(20).max(64) })
 export const RefreshSchema = z.strictObject({ refreshToken: z.string().min(1).max(200) })
 export const ChangePasswordSchema = z.strictObject({
   currentPassword: z.string().min(1).max(128),

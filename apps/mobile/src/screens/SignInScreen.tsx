@@ -23,11 +23,19 @@ export function SignInScreen() {
   const submit = useMutation({ mutationFn: () => signIn(email.trim(), password) })
   const retry = useMutation({ mutationFn: resume })
 
+  const howToConnect = (
+    <Notice
+      title="Connect without a password"
+      body="On the computer with the server, run “npm run connect”. Then scan the QR code with this phone’s camera."
+    />
+  )
+
   if (state.kind === 'offline') {
     return (
       <Screen>
         <ErrorNotice error={new ApiError('network')} />
         <Button label="Try again" onPress={() => retry.mutate()} busy={retry.isPending} />
+        {howToConnect}
         <Section title="Server">
           <ServerAddress hint="Changing the address signs you out." />
         </Section>
@@ -38,6 +46,8 @@ export function SignInScreen() {
   return (
     <Screen>
       <AppText color="muted">Find security problems in Android apps you own or have permission to test.</AppText>
+      {howToConnect}
+      <Section title="Or sign in with a password">
       <Card>
         <TextField
           label="Email"
@@ -67,7 +77,7 @@ export function SignInScreen() {
           busy={submit.isPending}
         />
       </Card>
-      <Notice title="No account?" body="Ask your administrator to create one for you." />
+      </Section>
       <Section title="Server">
         <ServerAddress />
       </Section>

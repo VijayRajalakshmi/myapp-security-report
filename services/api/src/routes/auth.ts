@@ -1,8 +1,9 @@
 import { inTransaction } from '@apk-analyzer/db'
-import { ChangePasswordSchema, LoginSchema, RefreshSchema, type Session } from '@apk-analyzer/shared'
+import { ChangePasswordSchema, ConnectSchema, LoginSchema, RefreshSchema, type Session } from '@apk-analyzer/shared'
 import { Router } from 'express'
 import type { Pool } from 'pg'
 import { audit, requestInfo } from '../audit.ts'
+import { redeemConnectCode } from '../auth/connect-codes.ts'
 import { currentUser, type Guards } from '../auth/guards.ts'
 import { hashPassword, verifyNothing, verifyPassword } from '../auth/passwords.ts'
 import { revoke, type Sessions } from '../auth/sessions.ts'
@@ -45,6 +46,29 @@ export function authRoutes(deps: { pool: Pool; sessions: Sessions; guards: Guard
       await audit(tx, info, { action: 'auth.login', actorId: row.id })
       return sessions.issue(tx, toUser(row))
     })
+    res.json(session satisfies Session)
+  })
+
+  /** Signs in with the one-time code from `npm run connect`. */
+  router.post('/connect', async (req, res) => {
+    const { code } = parse(ConnectSchema, req.body)
+    await consume(limits.loginAddress, req.ip ?? 'unknown')
+    const session = await inTransaction(pool, async (tx) => {
+      const userId = await redeemConnectCode(tx, code)
+      if (!userId) return null
+      const { rows } = await tx.query<UserRow>(
+        `SELECT ${USER_COLUMNS} FROM users WHERE id = $1 AND disabled_at IS NULL`,
+        [userId],
+      )
+      if (!rows[0]) return null
+      await audit(tx, requestInfo(req, res), {
+        action: 'auth.login',
+        actorId: userId,
+        details: { method: 'connect_code' },
+      })
+      return sessions.issue(tx, toUser(rows[0]))
+    })
+    if (!session) throw new HttpProblem('invalid_credentials', 'The code has expired or was already used')
     res.json(session satisfies Session)
   })
 

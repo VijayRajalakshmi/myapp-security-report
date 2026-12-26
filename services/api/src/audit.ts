@@ -4,6 +4,7 @@ import type { Request, Response } from 'express'
 export type AuditAction =
   | 'auth.login'
   | 'auth.login_failed'
+  | 'auth.connect_code_created'
   | 'auth.logout'
   | 'auth.password_changed'
   | 'auth.refresh_reused'

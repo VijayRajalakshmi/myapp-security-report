@@ -26,6 +26,16 @@ npm run dev:mobile     # in a third terminal
 administrator creates the other accounts through `POST /v1/users`, or with the same command. The role is `admin`,
 `analyst` or `viewer`.
 
+### Connect a phone without a password
+
+```
+npm run connect              # or: npm run connect -- <email>, if there are several accounts
+```
+
+Scan the QR code with the phone's camera and tap "Open the app". The code works once, for 10 minutes, and a new one
+replaces it. If there is no account yet, this creates an administrator. Run it again when this computer's address
+changes. The API must run with `API_HOST=0.0.0.0`, and both devices must be on the same network.
+
 Uploaded APKs are kept in `var/storage`, which Git ignores, and deleted after `APK_RETENTION_DAYS`.
 
 The app reaches the API at `http://10.0.2.2:4000` from the Android emulator. For a physical phone, set
@@ -47,8 +57,7 @@ from the Actions page. The APK is attached to the run as a download for 14 days.
 It is called "APK Analyzer TEST" and accepts `http://` servers, so passwords can cross the network unencrypted: use it
 only on a trusted network. It is signed with React Native's public debug key, so never distribute it as the real app.
 
-On a phone, set the server address to `http://<this computer's address>:4000` and start the API with
-`API_HOST=0.0.0.0`.
+To sign in on a phone, see "Connect a phone without a password".
 
 ## Look at the screens without a phone
 

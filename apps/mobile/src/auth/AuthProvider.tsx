@@ -1,14 +1,16 @@
 import type { Session, User } from '@apk-analyzer/shared'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import { type Api, createApi, type PublicApi } from '../api/client'
+import { type Api, createApi, createPublicApi, type PublicApi } from '../api/client'
 import { useSettings } from '../settings/SettingsProvider'
-import { type AuthState, createSessionManager } from './session'
+import { type AuthState, createSessionManager, saveSession } from './session'
 
 type Auth = {
   state: AuthState
   api: Api
   signIn: (email: string, password: string) => Promise<void>
+  /** Signs in with a one-time code, and switches to that server if it is a different one. */
+  connect: (serverUrl: string, code: string) => Promise<void>
   signOut: () => Promise<void>
   resume: () => Promise<void>
   adopt: (session: Session) => Promise<void>
@@ -27,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 function ServerAuth({ publicApi, children }: { publicApi: PublicApi; children: ReactNode }) {
   const queryClient = useQueryClient()
+  const { update } = useSettings()
   const [state, setState] = useState<AuthState>({ kind: 'loading' })
   const [manager] = useState(() =>
     createSessionManager(publicApi, (next) => {
@@ -46,11 +49,19 @@ function ServerAuth({ publicApi, children }: { publicApi: PublicApi; children: R
         state,
         api: createApi(publicApi, manager.tokens),
         signIn: manager.signIn,
+        connect: async (serverUrl, code) => {
+          const session = await createPublicApi(serverUrl).connect(code)
+          queryClient.clear()
+          if (serverUrl === publicApi.baseUrl) return manager.adopt(session)
+          // The new address starts a new provider, which resumes this saved session.
+          await saveSession(serverUrl, session)
+          await update({ serverUrl })
+        },
         signOut: manager.signOut,
         resume: manager.resume,
         adopt: manager.adopt,
     }),
-    [manager, publicApi, state],
+    [manager, publicApi, queryClient, state, update],
   )
   return <AuthContext value={value}>{children}</AuthContext>
 }

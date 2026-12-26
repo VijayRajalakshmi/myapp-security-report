@@ -28,6 +28,8 @@ authorization and audit records; the hosts and the networks they sit on.
 | Reading another user's scan | Guessing an ID | Random UUIDs plus ownership check per object | Built |
 | Stolen session | Token theft | Short tokens, rotation with reuse detection, secure device storage | Built |
 | Password guessing | Trying common passwords | Argon2id, limits per account and address, same answer for unknown emails | Built |
+| Stolen connect code | Someone photographs the QR code | One use, 10 minutes, newest only, sign-in audited | Built |
+| Malicious connect link | A website points the app at its own server | The app shows the address and asks first | Built |
 | Forged results | Hostile APK influences analyzer output | Strict schema validation; output size cap; text escaped in UI and PDF | Validation and cap built |
 | Credentials leak into sandbox | Analyzer reads `DATABASE_URL` | Analyzer gets a minimal environment | Built (local runner) |
 | Secret exposed in report | Embedded API key printed in full | Redaction before results leave the sandbox | Planned 4 |

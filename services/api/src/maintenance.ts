@@ -72,6 +72,8 @@ export async function runMaintenance(deps: Deps): Promise<void> {
     expiredApks: () => expireApks(deps),
     abandonedUploads: () => deps.storage.clearAbandoned(ABANDONED_UPLOAD_MS),
     repairedScans: () => repairScans(deps),
+    expiredConnectCodes: async () =>
+      (await deps.pool.query('DELETE FROM connect_codes WHERE expires_at < now()')).rowCount ?? 0,
     expiredTokens: async () =>
       (await deps.pool.query('DELETE FROM refresh_tokens WHERE expires_at < now()')).rowCount ?? 0,
   }

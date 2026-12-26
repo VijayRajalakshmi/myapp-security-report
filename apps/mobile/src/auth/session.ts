@@ -5,12 +5,21 @@ import { tokenStore } from './token-store'
 
 const StoredSchema = z.object({ serverUrl: z.string(), refreshToken: z.string() })
 
+export const saveSession = (serverUrl: string, { refreshToken }: Session) =>
+  tokenStore.write(JSON.stringify({ serverUrl, refreshToken }))
+
 /** `offline` means there is a saved session, but the server could not be reached to resume it. */
 export type AuthState =
   | { kind: 'loading' }
   | { kind: 'signed_out' }
   | { kind: 'offline' }
   | { kind: 'signed_in'; user: User }
+
+/** The first screen this person may see. */
+export function homeFor(state: AuthState) {
+  if (state.kind !== 'signed_in') return '/sign-in'
+  return state.user.mustChangePassword ? '/new-password' : '/'
+}
 
 /**
  * Holds the session for one server. The server treats a refresh token that is used twice as stolen, so renewals
@@ -27,7 +36,7 @@ export function createSessionManager(api: PublicApi, onChange: (state: AuthState
   }
 
   async function adopt(next: Session): Promise<void> {
-    await tokenStore.write(JSON.stringify({ serverUrl: api.baseUrl, refreshToken: next.refreshToken }))
+    await saveSession(api.baseUrl, next)
     session = next
     notify({ kind: 'signed_in', user: next.user })
   }

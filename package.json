@@ -24,6 +24,7 @@
     "check": "npm run lint && npm run lint:python && npm run typecheck && npm run typecheck:python && npm test && npm run test:python",
     "schema:generate": "npm run schema:generate -w @apk-analyzer/shared",
     "user:create": "npm run user:create -s -w @apk-analyzer/api --",
+    "connect": "npm run connect -s -w @apk-analyzer/api --",
     "db:migrate": "npm run migrate -w @apk-analyzer/db",
     "dev:infra": "docker compose up -d postgres redis",
     "dev:api": "npm run dev -w @apk-analyzer/api",

@@ -119,6 +119,7 @@ export function createPublicApi(baseUrl: string) {
     send,
     meta: () => send('/v1/meta', MetaSchema),
     login: (email: string, password: string) => send('/v1/auth/login', SessionSchema, { email, password }),
+    connect: (code: string) => send('/v1/auth/connect', SessionSchema, { code }),
     refresh: (refreshToken: string) => send('/v1/auth/refresh', SessionSchema, { refreshToken }),
     logout: (token: string) => send('/v1/auth/logout', z.undefined(), {}, token),
   }
