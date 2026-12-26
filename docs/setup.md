@@ -39,6 +39,17 @@ emulator, then run `npm run dev:mobile` and press `a`. With only a few GB of mem
 
 Expo Go is a stand-in: it does not test the installable app, its permissions or its HTTPS-only rule.
 
+### Installable test version
+
+The "Test APK" workflow on GitHub builds an APK when a tag starting with `test-apk-` is pushed, or when started by hand
+from the Actions page. The APK is attached to the run as a download for 14 days.
+
+It is called "APK Analyzer TEST" and accepts `http://` servers, so passwords can cross the network unencrypted: use it
+only on a trusted network. It is signed with React Native's public debug key, so never distribute it as the real app.
+
+On a phone, set the server address to `http://<this computer's address>:4000` and start the API with
+`API_HOST=0.0.0.0`.
+
 ## Look at the screens without a phone
 
 The real API has no findings or reports to show yet. To see those screens filled in, start a small server with **invented sample data** and open the app in a browser:

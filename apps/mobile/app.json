@@ -6,7 +6,17 @@
     "scheme": "apkanalyzer",
     "platforms": ["android", "web"],
     "userInterfaceStyle": "automatic",
-    "android": { "package": "com.example.apksecurityanalyzer", "allowBackup": false, "permissions": [] },
+    "android": {
+      "package": "com.example.apksecurityanalyzer",
+      "allowBackup": false,
+      "permissions": [],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE"
+      ]
+    },
     "web": { "bundler": "metro", "output": "single" },
     "plugins": ["expo-router", "expo-secure-store"]
   }

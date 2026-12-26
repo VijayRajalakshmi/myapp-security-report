@@ -7,5 +7,5 @@
     "noEmit": true,
     "types": ["jest"]
   },
-  "include": ["src", "test"]
+  "include": ["app.config.ts", "src", "test"]
 }
