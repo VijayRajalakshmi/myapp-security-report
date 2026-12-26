@@ -1,0 +1,11 @@
+**/node_modules
+**/.venv
+**/.expo
+**/__pycache__
+**/*.egg-info
+**/.*_cache
+.git
+.env
+.env.*
+var
+**/*.apk

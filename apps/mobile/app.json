@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "APK Security Analyzer",
+    "slug": "apk-security-analyzer",
+    "version": "0.1.0",
+    "scheme": "apkanalyzer",
+    "platforms": ["android", "web"],
+    "userInterfaceStyle": "automatic",
+    "android": { "package": "com.example.apksecurityanalyzer", "allowBackup": false, "permissions": [] },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router", "expo-secure-store"]
+  }
+}

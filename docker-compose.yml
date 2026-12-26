@@ -1,0 +1,88 @@
+# DEVELOPMENT ONLY. Production is outlined in docs/deployment.md and built in Phase 7.
+#
+#   docker compose up -d postgres redis               databases only (what you normally need)
+#   docker compose --profile app up -d --build        databases, migrations and API
+#   docker compose --profile analysis run --rm -T analyzer < request.json
+name: apk-security-analyzer
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Run npm run env:init}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run env:init}
+      POSTGRES_DB: ${POSTGRES_DB:?Run npm run env:init}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    mem_limit: 384m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run npm run env:init}
+    # noeviction: BullMQ loses jobs if Redis drops keys when memory is full.
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction"]
+    ports: ["127.0.0.1:6380:6379"]
+    volumes: ["redis-data:/data"]
+    mem_limit: 192m
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    profiles: ["app"]
+    build: &node-build { context: ., dockerfile: infra/docker/node.Dockerfile }
+    command: ["node", "packages/db/src/cli.ts"]
+    environment: &service-env
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
+      JWT_SECRET: ${JWT_SECRET:?Run npm run env:init}
+      STORAGE_DIR: /storage
+    depends_on: { postgres: { condition: service_healthy } }
+
+  api:
+    profiles: ["app"]
+    build: *node-build
+    command: ["node", "services/api/src/main.ts"]
+    environment: { <<: *service-env, API_HOST: 0.0.0.0 }
+    ports: ["127.0.0.1:4000:4000"]
+    # The same folder the worker uses when it runs on this computer.
+    volumes: ["./var/storage:/storage"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+
+  # The worker has no container yet: it would need the container runner from Phase 4. Run it with npm run dev:worker.
+
+  # Shows the sandbox settings every static analysis job will use.
+  analyzer:
+    profiles: ["analysis"]
+    build: { context: services/analyzer, dockerfile: ../../infra/docker/analyzer.Dockerfile }
+    network_mode: none
+    read_only: true
+    tmpfs: ["/tmp:size=256m,noexec,nosuid,nodev"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    memswap_limit: 1g
+    cpus: 1
+    pids_limit: 128
+    stdin_open: true
+
+volumes:
+  postgres-data:
+  redis-data:

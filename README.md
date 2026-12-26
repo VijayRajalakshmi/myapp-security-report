@@ -9,7 +9,7 @@ remediation and limitations.
 | Phase | Scope | State |
 |---|---|---|
 | 1 | Architecture and repository structure | Built |
-| 2 | React Native UI | Built; not yet tested on Android |
+| 2 | React Native UI | Built; tested in Expo Go on an Android 16 emulator |
 | 3 | Backend and authentication | Built |
 | 4 | MobSF integration | Not started |
 | 5 | Android emulator automation | Not started |
@@ -35,7 +35,6 @@ docs                 Design and guides
 - [Architecture](docs/architecture.md)
 - [Threat model](docs/threat-model.md)
 - [Deployment outline](docs/deployment.md)
-- [Development PC inspection](docs/environment.md)
 
 ## Limits
 

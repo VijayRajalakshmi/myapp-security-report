@@ -1,0 +1,50 @@
+{
+  "name": "apk-security-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "services/api",
+    "services/worker"
+  ],
+  "engines": {
+    "node": ">=24.7"
+  },
+  "scripts": {
+    "setup:python": "node scripts/setup-python.ts",
+    "env:init": "node scripts/init-env.ts",
+    "lint": "eslint . --max-warnings 0",
+    "lint:python": "node scripts/analyzer-python.ts -m ruff check . && node scripts/analyzer-python.ts -m ruff format --check .",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "typecheck:python": "pyright -p services/analyzer",
+    "test": "npm run test --workspaces --if-present",
+    "test:python": "node scripts/analyzer-python.ts -m pytest",
+    "check": "npm run lint && npm run lint:python && npm run typecheck && npm run typecheck:python && npm test && npm run test:python",
+    "schema:generate": "npm run schema:generate -w @apk-analyzer/shared",
+    "user:create": "npm run user:create -s -w @apk-analyzer/api --",
+    "db:migrate": "npm run migrate -w @apk-analyzer/db",
+    "dev:infra": "docker compose up -d postgres redis",
+    "dev:api": "npm run dev -w @apk-analyzer/api",
+    "dev:worker": "npm run dev -w @apk-analyzer/worker",
+    "preview:server": "node scripts/sample-server.ts",
+    "preview:web": "npm run web -w @apk-analyzer/mobile",
+    "dev:mobile": "npm start -w @apk-analyzer/mobile"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.0.0",
+    "pyright": "^1.1.400",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
+}

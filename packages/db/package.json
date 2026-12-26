@@ -1,0 +1,19 @@
+{
+  "name": "@apk-analyzer/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./testing": "./test/database.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "migrate": "node --env-file-if-exists=../../.env src/cli.ts"
+  },
+  "dependencies": { "@apk-analyzer/shared": "0.1.0", "pg": "^8.23.1" },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@electric-sql/pglite-socket": "^0.3.5",
+    "@types/pg": "^8.23.1",
+    "vitest": "^5.1.2"
+  }
+}
